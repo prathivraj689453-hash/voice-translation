@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoiceTranslate AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+<aside class="rail">
+  <div class="brand"><div class="mark" aria-hidden="true"><b>A</b><b>அ</b></div><span>VoiceTranslate<br>AI</span></div>
+  <nav class="side-nav" id="nav">
+    <button class="nv on" data-t="translate"><svg viewBox="0 0 24 24"><path d="M4 5h9M9 3v2M5 5c1 4 4 7 8 8M13 5c-1 4-4 7-8 8"/><path d="M12 21l4-9 4 9M13.6 18h4.8"/></svg><span>Translate</span></button>
+    <button class="nv" data-t="convo"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Conversation</span></button>
+    <button class="nv" data-t="history"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>History</span></button>
+    <button class="nv" data-t="stats"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Dashboard</span></button>
+    <button class="nv" data-t="packs"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Language packs</span></button>
+  </nav>
+  <div class="rail-foot">
+    <div class="status busy" id="badge"><i class="dot"></i><span id="badgeText">Checking…</span></div>
+    <button class="ghost icon" id="themeBtn" title="Dark / light" aria-label="Switch between dark and light mode">🌓</button>
+  </div>
+</aside>
+
+<main class="content">
+<div class="alert" id="stale">Your <b>app.py</b> is out of date, so Download and Remove can't work correctly. Replace it with the new app.py, close the black window, and run <b>run.bat</b> again.</div>
+
+<!-- TRANSLATE -->
+<div class="tab on" id="translate">
+  <section class="hero">
+    <div>
+      <h1>Say it in your language. Hear it in theirs.</h1>
+      <p>Offline translation between English, Tamil, Hindi, Telugu, Malayalam and Kannada. Everything runs on your own computer.</p>
+    </div>
+    <div class="scene" data-tilt="26,10,-12" aria-label="The six supported languages">
+      <div class="ring"><div class="spin" id="ringSpin"></div></div>
+      <div class="floor"></div>
+    </div>
+  </section>
+
+  <div class="panel controls">
+    <div class="row">
+      <div style="flex:1;min-width:150px"><label class="muted">From</label><select id="src" class="lang"></select></div>
+      <button class="warm icon" id="swapBtn" title="Swap languages" aria-label="Swap languages" style="margin-top:22px">⇄</button>
+      <div style="flex:1;min-width:150px"><label class="muted">To</label><select id="tgt" class="lang"></select></div>
+      <div style="min-width:180px"><label class="muted">Speed / quality</label>
+        <select id="mode"><option value="fast">⚡ Fast</option><option value="balanced" selected>⚖ Balanced</option><option value="best">🎯 Best quality</option></select></div>
+    </div>
+    <div class="row">
+      <label class="sw"><input type="checkbox" id="auto" checked><i></i>Auto-translate while speaking</label>
+      <label class="sw"><input type="checkbox" id="detect" checked><i></i>Auto-detect language</label>
+      <label class="sw"><input type="checkbox" id="autoSpeak"><i></i>Read result aloud</label>
+      <label class="muted" style="margin:0">Voice speed <input type="range" id="rate" min=".6" max="1.4" step=".1" value=".9"></label>
+    </div>
+  </div>
+
+  <div class="grid2 duo" data-tilt="3,2.5,0">
+    <div class="panel"><h2>Original</h2>
+      <textarea id="orig" maxlength="1000" placeholder="Type, speak, or upload a .txt file…  (Ctrl+Enter to translate)"></textarea>
+      <div class="row" style="margin-top:16px">
+        <button id="micBtn">🎤 Speak</button><button class="ghost" id="fileBtn">📄 Upload .txt</button>
+        <button class="ghost" id="clearBtn">Clear</button><span class="muted chars"><span id="chars">0</span>/1000</span>
+      </div><input type="file" id="file" accept=".txt" hidden>
+    </div>
+    <div class="panel"><h2>Translation</h2>
+      <textarea id="out" readonly placeholder="The translation appears here…"></textarea>
+      <div class="row" style="margin-top:16px">
+        <button class="ghost" id="listenBtn">🔊 Listen</button><button class="ghost" id="copyBtn">📋 Copy</button>
+        <button class="ghost" id="dlBtn">⬇ Save</button><span class="muted chars" id="meta"></span>
+      </div>
+    </div>
+  </div>
+  <button id="goBtn" disabled>Translate</button>
+  <p class="muted" id="status"></p>
+</div>
+
+<!-- CONVERSATION -->
+<div class="tab" id="convo">
+  <div class="panel">
+    <h2>Conversation</h2>
+    <p class="muted" style="margin-bottom:16px">Two people, two languages. Each person taps their own mic. The other side's translation is shown and spoken.</p>
+    <div class="grid2">
+      <div><label class="muted">Person A speaks</label><select id="la" class="lang"></select><button id="micA" style="width:100%;margin-top:14px">🎤 A speak</button></div>
+      <div><label class="muted">Person B speaks</label><select id="lb" class="lang"></select><button class="warm" id="micB" style="width:100%;margin-top:14px">🎤 B speak</button></div>
+    </div>
+  </div>
+  <div class="panel" id="chat" style="min-height:200px"><p class="muted">Conversation will appear here.</p></div>
+  <button class="ghost" id="chatClear">Clear conversation</button>
+</div>
+
+<!-- HISTORY -->
+<div class="tab" id="history">
+  <div class="panel">
+    <h2>History</h2>
+    <div class="row" style="margin-top:12px"><input type="text" id="q" placeholder="Search translations…" style="flex:1;min-width:180px">
+      <label class="sw" style="margin:0"><input type="checkbox" id="favOnly"><i></i>Starred only</label>
+      <button class="ghost" id="exportBtn">⬇ Export CSV</button>
+      <button class="red" id="clearHist">Clear (keeps ⭐)</button></div>
+    <div id="hlist" style="margin-top:16px"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="tab" id="stats">
+  <div class="panel"><h2>Usage &amp; performance</h2><div class="stat" id="statBox"></div></div>
+  <div class="grid2"><div class="panel"><h2>Top language pairs</h2><div id="pairs"></div></div>
+  <div class="panel"><h2>Average latency by mode (ms)</h2><div id="modes"></div><p class="muted" style="margin-top:14px">Compare Fast, Balanced and Best quality here.</p></div></div>
+</div>
+
+<!-- PACKS -->
+<div class="tab" id="packs">
+  <div class="panel">
+    <h2>Language packs</h2>
+    <p class="muted">Download only what you need. Packs work offline once installed. Remove a pack to free its disk space.</p>
+    <div class="sumbar"><span class="chip" id="sumA" style="--c:var(--c-te)">–</span><span class="chip" id="sumB" style="--c:var(--c-hi)">–</span></div>
+    <div class="packs" id="packList"></div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="dlg"><h3 id="mTitle"></h3><p class="muted" id="mText"></p>
+    <div class="row"><button class="ghost" id="mNo">Cancel</button><button class="red" id="mYes">Remove</button></div></div>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
